@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: wakapi
+      MYSQL_USER: wakapi
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - ./data/db:/var/lib/mysql
+    networks:
+      - wakapi-network
+
+  wakapi:
+    image: ghcr.io/muety/wakapi:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:7728:3000"
+    environment:
+      - WAKAPI_DB_TYPE=mysql
+      - WAKAPI_DB_HOST=db
+      - WAKAPI_DB_PORT=3306
+      - WAKAPI_DB_USER=wakapi
+      - WAKAPI_DB_PASSWORD=${MYSQL_PASSWORD}
+      - WAKAPI_DB_NAME=wakapi
+      - WAKAPI_URL=https://wakapi.yourdomain.com
+    depends_on:
+      - db
+    volumes:
+      - ./data/wakapi:/data
+    networks:
+      - wakapi-network
+
+networks:
+  wakapi-network:
+    driver: bridge

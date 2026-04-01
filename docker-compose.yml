@@ -1,0 +1,27 @@
+services:
+  db:
+    image: mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: password # Change this
+      MYSQL_DATABASE: wakapi
+      MYSQL_USER: wakapi
+      MYSQL_PASSWORD: password # Change this
+    volumes:
+      - ./data/db:/var/lib/mysql
+
+  wakapi:
+    image: ghcr.io/muety/wakapi:latest
+    ports:
+      - "7728:3000"
+    environment:
+      - WAKAPI_DB_TYPE=mysql
+      - WAKAPI_DB_HOST=db
+      - WAKAPI_DB_PORT=3306
+      - WAKAPI_DB_USER=wakapi
+      - WAKAPI_DB_PASSWORD=password # Change this
+      - WAKAPI_DB_NAME=wakapi
+      - WAKAPI_URL=http://localhost:7728
+    depends_on:
+      - db
+    volumes:
+      - ./data/wakapi:/data
